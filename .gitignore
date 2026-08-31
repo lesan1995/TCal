@@ -1,4 +1,7 @@
 # Miscellaneous
+.tooling/
+.idea/
+*.iml
 *.class
 *.lock
 *.log
