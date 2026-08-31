@@ -1,3 +1,4 @@
+import 'package:calendar_core/calendar_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,8 @@ class _HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final today = CivilDate.checked(now.year, now.month, now.day);
     return Scaffold(
       appBar: AppBar(title: Text(localizations.appTitle)),
       body: Center(
@@ -51,6 +54,8 @@ class _HomeScreen extends StatelessWidget {
               localizations.today,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
+            const SizedBox(height: 8),
+            Text('${today.day}/${today.month}/${today.year}'),
             const SizedBox(height: 8),
             Text(localizations.emptyEvents),
           ],
