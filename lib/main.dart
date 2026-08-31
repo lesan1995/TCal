@@ -56,6 +56,10 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
     final now = DateTime.now();
     final today = CivilDate.checked(now.year, now.month, now.day);
     final events = ref.watch(eventsProvider);
+    final eventItems = switch (events) {
+      AsyncData(:final value) => value,
+      _ => const <CalendarEvent>[],
+    };
     final pages = <Widget>[
       Column(
         children: [
@@ -96,7 +100,16 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text('Hôm nay: ${today.day}/${today.month}/${today.year}'),
           ),
-          Expanded(child: MonthCalendar(month: _visibleMonth)),
+          Expanded(
+            child: MonthCalendar(
+              month: _visibleMonth,
+              eventDateKeys: {
+              for (final event in eventItems)
+                  if (event.solarDate != null)
+                    CivilDateKey.encode(event.solarDate!),
+              },
+            ),
+          ),
         ],
       ),
       events.when(
