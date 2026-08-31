@@ -40,6 +40,13 @@ class _HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<_HomeScreen> {
   var _selectedTab = 0;
+  late DateTime _visibleMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    _visibleMonth = DateUtils.dateOnly(DateTime.now());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +65,35 @@ class _HomeScreenState extends State<_HomeScreen> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const Spacer(),
-                Text('${today.day}/${today.month}/${today.year}'),
+                IconButton(
+                  tooltip: 'Tháng trước',
+                  onPressed: () => setState(
+                    () => _visibleMonth = DateTime(
+                      _visibleMonth.year,
+                      _visibleMonth.month - 1,
+                    ),
+                  ),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text('${_visibleMonth.month}/${_visibleMonth.year}'),
+                IconButton(
+                  tooltip: 'Tháng sau',
+                  onPressed: () => setState(
+                    () => _visibleMonth = DateTime(
+                      _visibleMonth.year,
+                      _visibleMonth.month + 1,
+                    ),
+                  ),
+                  icon: const Icon(Icons.chevron_right),
+                ),
               ],
             ),
           ),
-          Expanded(child: MonthCalendar(month: now)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text('Hôm nay: ${today.day}/${today.month}/${today.year}'),
+          ),
+          Expanded(child: MonthCalendar(month: _visibleMonth)),
         ],
       ),
       Center(child: Text(strings.emptyEvents)),
