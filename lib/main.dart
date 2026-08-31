@@ -126,6 +126,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
                   subtitle: items[index].note == null
                       ? null
                       : Text(items[index].note!),
+                  onTap: () => _createEvent(context, existing: items[index]),
                   trailing: IconButton(
                     tooltip: 'Xóa sự kiện',
                     icon: const Icon(Icons.delete_outline),
@@ -171,9 +172,12 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
     );
   }
 
-  Future<void> _createEvent(BuildContext context) async {
-    final titleController = TextEditingController();
-    final noteController = TextEditingController();
+  Future<void> _createEvent(
+    BuildContext context, {
+    CalendarEvent? existing,
+  }) async {
+    final titleController = TextEditingController(text: existing?.title);
+    final noteController = TextEditingController(text: existing?.note);
     final input = await showModalBottomSheet<(String, String)>(
       context: context,
       isScrollControlled: true,
@@ -188,7 +192,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Sự kiện dương lịch',
+              existing == null ? 'Sự kiện dương lịch' : 'Chỉnh sửa sự kiện',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             TextField(
@@ -222,16 +226,20 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
         .read(eventRepositoryProvider)
         .save(
           CalendarEvent(
-            id: now.microsecondsSinceEpoch.toString(),
+            id: existing?.id ?? now.microsecondsSinceEpoch.toString(),
             title: title,
             note: note?.isEmpty ?? true ? null : note,
             calendarType: CalendarType.solar,
             allDay: true,
-            solarDate: CivilDate.checked(now.year, now.month, now.day),
-            recurrence: const RecurrenceRule(
-              calendarType: CalendarType.solar,
-              frequency: RecurrenceFrequency.none,
-            ),
+            solarDate:
+                existing?.solarDate ??
+                CivilDate.checked(now.year, now.month, now.day),
+            recurrence:
+                existing?.recurrence ??
+                const RecurrenceRule(
+                  calendarType: CalendarType.solar,
+                  frequency: RecurrenceFrequency.none,
+                ),
           ),
         );
   }
