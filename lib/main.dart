@@ -216,10 +216,12 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
   }) async {
     final titleController = TextEditingController(text: existing?.title);
     final noteController = TextEditingController(text: existing?.note);
-    final input = await showModalBottomSheet<(String, String)>(
+    var calendarType = existing?.calendarType ?? CalendarType.solar;
+    final input = await showModalBottomSheet<(String, String, CalendarType)>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => Padding(
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => Padding(
         padding: EdgeInsets.fromLTRB(
           24,
           24,
@@ -232,6 +234,14 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             Text(
               existing == null ? 'Sự kiện dương lịch' : 'Chỉnh sửa sự kiện',
               style: Theme.of(context).textTheme.titleLarge,
+            ),
+            SegmentedButton<CalendarType>(
+              segments: const [
+                ButtonSegment(value: CalendarType.solar, label: Text('Dương lịch')),
+                ButtonSegment(value: CalendarType.lunar, label: Text('Âm lịch')),
+              ],
+              selected: {calendarType},
+              onSelectionChanged: (value) => setModalState(() => calendarType = value.single),
             ),
             TextField(
               controller: titleController,
@@ -247,18 +257,21 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
               onPressed: () => Navigator.pop(context, (
                 titleController.text,
                 noteController.text,
+                calendarType,
               )),
               child: const Text('Lưu'),
             ),
           ],
         ),
+        ),
       ),
     );
     final title = input?.$1.trim();
     final note = input?.$2.trim();
+    final type = input?.$3;
     titleController.dispose();
     noteController.dispose();
-    if (title == null || title.isEmpty || !context.mounted) return;
+    if (title == null || title.isEmpty || type == null || !context.mounted) return;
     final now = _selectedDate;
     await ref
         .read(eventRepositoryProvider)
@@ -267,17 +280,20 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             id: existing?.id ?? now.microsecondsSinceEpoch.toString(),
             title: title,
             note: note?.isEmpty ?? true ? null : note,
-            calendarType: CalendarType.solar,
+            calendarType: type,
             allDay: true,
-            solarDate:
-                existing?.solarDate ??
-                CivilDate.checked(now.year, now.month, now.day),
-            recurrence:
-                existing?.recurrence ??
-                const RecurrenceRule(
-                  calendarType: CalendarType.solar,
-                  frequency: RecurrenceFrequency.none,
-                ),
+            solarDate: type == CalendarType.solar
+                ? (existing?.solarDate ?? CivilDate.checked(now.year, now.month, now.day))
+                : null,
+            lunarDate: type == CalendarType.lunar
+                ? (existing?.lunarDate ??
+                    const VietnameseLunarCalendarConverter().solarToLunar(
+                      CivilDate.checked(now.year, now.month, now.day),
+                    ))
+                : null,
+            recurrence: existing?.calendarType == type
+                ? existing!.recurrence
+                : RecurrenceRule(calendarType: type, frequency: RecurrenceFrequency.none),
           ),
         );
   }

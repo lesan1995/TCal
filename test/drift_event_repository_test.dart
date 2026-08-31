@@ -43,4 +43,28 @@ void main() {
     expect(outboxAfterDelete.reason, 'event_deleted');
     await database.close();
   });
+
+  test(
+    'Drift repository persists a lunar source date without solar source date',
+    () async {
+      final database = TCalDatabase(NativeDatabase.memory());
+      final repository = DriftEventRepository(database);
+      const event = CalendarEvent(
+        id: 'lunar-event',
+        title: 'Ngày âm',
+        calendarType: CalendarType.lunar,
+        allDay: true,
+        lunarDate: LunarDate(2026, 8, 15),
+        recurrence: RecurrenceRule(
+          calendarType: CalendarType.lunar,
+          frequency: RecurrenceFrequency.yearly,
+        ),
+      );
+      await repository.save(event);
+      final saved = await repository.watchEvents().first;
+      expect(saved.single.lunarDate, event.lunarDate);
+      expect(saved.single.solarDate, isNull);
+      await database.close();
+    },
+  );
 }
