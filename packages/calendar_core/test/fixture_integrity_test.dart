@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final fixture = File('../../../test/fixtures/lunar_oracle_v1.json');
+  final fixture = File('../../test/fixtures/lunar_oracle_v1.json');
 
   test('pinned lunar oracle fixture has the expected SHA-256 and coverage', () {
     final bytes = fixture.readAsBytesSync();
