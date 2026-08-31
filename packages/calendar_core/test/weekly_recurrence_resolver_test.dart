@@ -35,6 +35,10 @@ void main() {
       from: const CivilDate(2024, 1, 1),
       to: const CivilDate(2024, 2, 1),
     ).toList();
-    expect(occurrences, [const CivilDate(2024, 1, 1), const CivilDate(2024, 1, 15), const CivilDate(2024, 1, 29)]);
+    expect(occurrences, [
+      const CivilDate(2024, 1, 1),
+      const CivilDate(2024, 1, 15),
+      const CivilDate(2024, 1, 29),
+    ]);
   });
 }

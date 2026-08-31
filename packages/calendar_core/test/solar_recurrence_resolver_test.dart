@@ -30,7 +30,10 @@ void main() {
       from: windowStart,
       to: windowEnd,
     ).toList();
-    expect(occurrences, [const CivilDate(2024, 1, 31), const CivilDate(2024, 3, 31)]);
+    expect(occurrences, [
+      const CivilDate(2024, 1, 31),
+      const CivilDate(2024, 3, 31),
+    ]);
   });
 
   test('yearly February 29 skips non-leap years', () {
@@ -43,6 +46,9 @@ void main() {
       from: const CivilDate(2024, 1, 1),
       to: const CivilDate(2030, 12, 31),
     ).toList();
-    expect(occurrences, [const CivilDate(2024, 2, 29), const CivilDate(2028, 2, 29)]);
+    expect(occurrences, [
+      const CivilDate(2024, 2, 29),
+      const CivilDate(2028, 2, 29),
+    ]);
   });
 }

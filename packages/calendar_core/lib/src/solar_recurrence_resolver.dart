@@ -11,7 +11,9 @@ final class SolarRecurrenceResolver {
     required CivilDate to,
   }) sync* {
     if (rule.calendarType != CalendarType.solar) {
-      throw ArgumentError('Solar recurrence resolver accepts solar rules only.');
+      throw ArgumentError(
+        'Solar recurrence resolver accepts solar rules only.',
+      );
     }
     rule.validate();
     if (from.compareTo(to) > 0) return;
@@ -24,13 +26,18 @@ final class SolarRecurrenceResolver {
     var validCount = 0;
     for (var index = 0; ; index++) {
       if (rule.frequency == RecurrenceFrequency.yearly &&
-          start.year + index * rule.interval > CivilDate.maxYear) return;
+          start.year + index * rule.interval > CivilDate.maxYear)
+        return;
       if (rule.frequency == RecurrenceFrequency.monthly &&
-          start.year * 12 + start.month - 1 + index * rule.interval >= (CivilDate.maxYear + 1) * 12) return;
+          start.year * 12 + start.month - 1 + index * rule.interval >=
+              (CivilDate.maxYear + 1) * 12)
+        return;
       final candidate = switch (rule.frequency) {
         RecurrenceFrequency.yearly => _yearly(start, index * rule.interval),
         RecurrenceFrequency.monthly => _monthly(start, index * rule.interval),
-        _ => throw UnsupportedError('Weekly resolution is implemented separately.'),
+        _ => throw UnsupportedError(
+          'Weekly resolution is implemented separately.',
+        ),
       };
       if (candidate == null) continue;
       validCount++;

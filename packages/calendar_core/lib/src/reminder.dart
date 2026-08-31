@@ -25,7 +25,11 @@ final class Reminder {
   void validate() {
     if (id.isEmpty) throw ArgumentError.value(id, 'id', 'Must not be empty.');
     if (minutesBefore < 0) {
-      throw ArgumentError.value(minutesBefore, 'minutesBefore', 'Must not be negative.');
+      throw ArgumentError.value(
+        minutesBefore,
+        'minutesBefore',
+        'Must not be negative.',
+      );
     }
   }
 }

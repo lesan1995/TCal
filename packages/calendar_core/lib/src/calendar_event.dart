@@ -25,11 +25,14 @@ final class CalendarEvent {
 
   void validate() {
     if (id.isEmpty) throw ArgumentError.value(id, 'id', 'Must not be empty.');
-    if (title.trim().isEmpty) throw ArgumentError.value(title, 'title', 'Must not be blank.');
-    if (calendarType == CalendarType.solar && (solarDate == null || lunarDate != null)) {
+    if (title.trim().isEmpty)
+      throw ArgumentError.value(title, 'title', 'Must not be blank.');
+    if (calendarType == CalendarType.solar &&
+        (solarDate == null || lunarDate != null)) {
       throw ArgumentError('A solar event stores only solarDate.');
     }
-    if (calendarType == CalendarType.lunar && (lunarDate == null || solarDate != null)) {
+    if (calendarType == CalendarType.lunar &&
+        (lunarDate == null || solarDate != null)) {
       throw ArgumentError('A lunar event stores only lunarDate.');
     }
     if (recurrence.calendarType != calendarType) {

@@ -17,7 +17,9 @@ void main() {
     final cases = jsonDecode(utf8.decode(bytes)) as List<dynamic>;
     expect(cases, hasLength(5000));
     final years = cases
-        .map((value) => (value as Map<String, dynamic>)['solar'] as List<dynamic>)
+        .map(
+          (value) => (value as Map<String, dynamic>)['solar'] as List<dynamic>,
+        )
         .map((solar) => solar[2] as int);
     expect(years.reduce((a, b) => a < b ? a : b), 1950);
     expect(years.reduce((a, b) => a > b ? a : b), 2099);

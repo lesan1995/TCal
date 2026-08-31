@@ -30,11 +30,16 @@ final class RecurrenceRule {
       throw ArgumentError.value(afterCount, 'afterCount', 'Must be positive.');
     }
     if (calendarType == CalendarType.lunar) {
-      if (frequency != RecurrenceFrequency.none && frequency != RecurrenceFrequency.yearly) {
-        throw ArgumentError('Lunar events support only none or yearly recurrence.');
+      if (frequency != RecurrenceFrequency.none &&
+          frequency != RecurrenceFrequency.yearly) {
+        throw ArgumentError(
+          'Lunar events support only none or yearly recurrence.',
+        );
       }
       if (frequency == RecurrenceFrequency.yearly && interval != 1) {
-        throw ArgumentError('Yearly lunar recurrence has a fixed interval of 1.');
+        throw ArgumentError(
+          'Yearly lunar recurrence has a fixed interval of 1.',
+        );
       }
     } else {
       if (frequency == RecurrenceFrequency.weekly && weekdays.isEmpty) {
