@@ -104,7 +104,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             child: MonthCalendar(
               month: _visibleMonth,
               eventDateKeys: {
-              for (final event in eventItems)
+                for (final event in eventItems)
                   if (event.solarDate != null)
                     CivilDateKey.encode(event.solarDate!),
               },
@@ -119,6 +119,9 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
                 itemCount: items.length,
                 itemBuilder: (context, index) => ListTile(
                   title: Text(items[index].title),
+                  subtitle: items[index].note == null
+                      ? null
+                      : Text(items[index].note!),
                   trailing: IconButton(
                     tooltip: 'Xóa sự kiện',
                     icon: const Icon(Icons.delete_outline),
@@ -165,8 +168,9 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
   }
 
   Future<void> _createEvent(BuildContext context) async {
-    final controller = TextEditingController();
-    final title = await showModalBottomSheet<String>(
+    final titleController = TextEditingController();
+    final noteController = TextEditingController();
+    final input = await showModalBottomSheet<(String, String)>(
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
@@ -184,29 +188,39 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             TextField(
-              controller: controller,
+              controller: titleController,
               autofocus: true,
               decoration: const InputDecoration(labelText: 'Tiêu đề'),
             ),
+            TextField(
+              controller: noteController,
+              decoration: const InputDecoration(labelText: 'Ghi chú'),
+            ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text),
+              onPressed: () => Navigator.pop(context, (
+                titleController.text,
+                noteController.text,
+              )),
               child: const Text('Lưu'),
             ),
           ],
         ),
       ),
     );
-    final value = title?.trim();
-    controller.dispose();
-    if (value == null || value.isEmpty || !context.mounted) return;
+    final title = input?.$1.trim();
+    final note = input?.$2.trim();
+    titleController.dispose();
+    noteController.dispose();
+    if (title == null || title.isEmpty || !context.mounted) return;
     final now = DateTime.now();
     await ref
         .read(eventRepositoryProvider)
         .save(
           CalendarEvent(
             id: now.microsecondsSinceEpoch.toString(),
-            title: value,
+            title: title,
+            note: note?.isEmpty ?? true ? null : note,
             calendarType: CalendarType.solar,
             allDay: true,
             solarDate: CivilDate.checked(now.year, now.month, now.day),
