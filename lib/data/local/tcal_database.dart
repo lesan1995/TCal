@@ -24,10 +24,27 @@ class Events extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Events])
-class TCalDatabase extends _$TCalDatabase {
-  TCalDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'tcal'));
+class NotificationReconcileOutbox extends Table {
+  TextColumn get id => text()();
+  TextColumn get reason => text()();
+  IntColumn get requestedAtUtcMillis => integer()();
 
   @override
-  int get schemaVersion => 1;
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Events, NotificationReconcileOutbox])
+class TCalDatabase extends _$TCalDatabase {
+  TCalDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'tcal'));
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(notificationReconcileOutbox);
+    },
+  );
 }

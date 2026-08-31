@@ -898,15 +898,302 @@ class EventsCompanion extends UpdateCompanion<Event> {
   }
 }
 
+class $NotificationReconcileOutboxTable extends NotificationReconcileOutbox
+    with
+        TableInfo<
+          $NotificationReconcileOutboxTable,
+          NotificationReconcileOutboxData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationReconcileOutboxTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _requestedAtUtcMillisMeta =
+      const VerificationMeta('requestedAtUtcMillis');
+  @override
+  late final GeneratedColumn<int> requestedAtUtcMillis = GeneratedColumn<int>(
+    'requested_at_utc_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, reason, requestedAtUtcMillis];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notification_reconcile_outbox';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotificationReconcileOutboxData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('requested_at_utc_millis')) {
+      context.handle(
+        _requestedAtUtcMillisMeta,
+        requestedAtUtcMillis.isAcceptableOrUnknown(
+          data['requested_at_utc_millis']!,
+          _requestedAtUtcMillisMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requestedAtUtcMillisMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotificationReconcileOutboxData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotificationReconcileOutboxData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      requestedAtUtcMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}requested_at_utc_millis'],
+      )!,
+    );
+  }
+
+  @override
+  $NotificationReconcileOutboxTable createAlias(String alias) {
+    return $NotificationReconcileOutboxTable(attachedDatabase, alias);
+  }
+}
+
+class NotificationReconcileOutboxData extends DataClass
+    implements Insertable<NotificationReconcileOutboxData> {
+  final String id;
+  final String reason;
+  final int requestedAtUtcMillis;
+  const NotificationReconcileOutboxData({
+    required this.id,
+    required this.reason,
+    required this.requestedAtUtcMillis,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['reason'] = Variable<String>(reason);
+    map['requested_at_utc_millis'] = Variable<int>(requestedAtUtcMillis);
+    return map;
+  }
+
+  NotificationReconcileOutboxCompanion toCompanion(bool nullToAbsent) {
+    return NotificationReconcileOutboxCompanion(
+      id: Value(id),
+      reason: Value(reason),
+      requestedAtUtcMillis: Value(requestedAtUtcMillis),
+    );
+  }
+
+  factory NotificationReconcileOutboxData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotificationReconcileOutboxData(
+      id: serializer.fromJson<String>(json['id']),
+      reason: serializer.fromJson<String>(json['reason']),
+      requestedAtUtcMillis: serializer.fromJson<int>(
+        json['requestedAtUtcMillis'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'reason': serializer.toJson<String>(reason),
+      'requestedAtUtcMillis': serializer.toJson<int>(requestedAtUtcMillis),
+    };
+  }
+
+  NotificationReconcileOutboxData copyWith({
+    String? id,
+    String? reason,
+    int? requestedAtUtcMillis,
+  }) => NotificationReconcileOutboxData(
+    id: id ?? this.id,
+    reason: reason ?? this.reason,
+    requestedAtUtcMillis: requestedAtUtcMillis ?? this.requestedAtUtcMillis,
+  );
+  NotificationReconcileOutboxData copyWithCompanion(
+    NotificationReconcileOutboxCompanion data,
+  ) {
+    return NotificationReconcileOutboxData(
+      id: data.id.present ? data.id.value : this.id,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      requestedAtUtcMillis: data.requestedAtUtcMillis.present
+          ? data.requestedAtUtcMillis.value
+          : this.requestedAtUtcMillis,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationReconcileOutboxData(')
+          ..write('id: $id, ')
+          ..write('reason: $reason, ')
+          ..write('requestedAtUtcMillis: $requestedAtUtcMillis')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, reason, requestedAtUtcMillis);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotificationReconcileOutboxData &&
+          other.id == this.id &&
+          other.reason == this.reason &&
+          other.requestedAtUtcMillis == this.requestedAtUtcMillis);
+}
+
+class NotificationReconcileOutboxCompanion
+    extends UpdateCompanion<NotificationReconcileOutboxData> {
+  final Value<String> id;
+  final Value<String> reason;
+  final Value<int> requestedAtUtcMillis;
+  final Value<int> rowid;
+  const NotificationReconcileOutboxCompanion({
+    this.id = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.requestedAtUtcMillis = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NotificationReconcileOutboxCompanion.insert({
+    required String id,
+    required String reason,
+    required int requestedAtUtcMillis,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       reason = Value(reason),
+       requestedAtUtcMillis = Value(requestedAtUtcMillis);
+  static Insertable<NotificationReconcileOutboxData> custom({
+    Expression<String>? id,
+    Expression<String>? reason,
+    Expression<int>? requestedAtUtcMillis,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (reason != null) 'reason': reason,
+      if (requestedAtUtcMillis != null)
+        'requested_at_utc_millis': requestedAtUtcMillis,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NotificationReconcileOutboxCompanion copyWith({
+    Value<String>? id,
+    Value<String>? reason,
+    Value<int>? requestedAtUtcMillis,
+    Value<int>? rowid,
+  }) {
+    return NotificationReconcileOutboxCompanion(
+      id: id ?? this.id,
+      reason: reason ?? this.reason,
+      requestedAtUtcMillis: requestedAtUtcMillis ?? this.requestedAtUtcMillis,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (requestedAtUtcMillis.present) {
+      map['requested_at_utc_millis'] = Variable<int>(
+        requestedAtUtcMillis.value,
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationReconcileOutboxCompanion(')
+          ..write('id: $id, ')
+          ..write('reason: $reason, ')
+          ..write('requestedAtUtcMillis: $requestedAtUtcMillis, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$TCalDatabase extends GeneratedDatabase {
   _$TCalDatabase(QueryExecutor e) : super(e);
   $TCalDatabaseManager get managers => $TCalDatabaseManager(this);
   late final $EventsTable events = $EventsTable(this);
+  late final $NotificationReconcileOutboxTable notificationReconcileOutbox =
+      $NotificationReconcileOutboxTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [events];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    events,
+    notificationReconcileOutbox,
+  ];
 }
 
 typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
@@ -1307,10 +1594,199 @@ typedef $$EventsTableProcessedTableManager =
       Event,
       PrefetchHooks Function()
     >;
+typedef $$NotificationReconcileOutboxTableCreateCompanionBuilder =
+    NotificationReconcileOutboxCompanion Function({
+      required String id,
+      required String reason,
+      required int requestedAtUtcMillis,
+      Value<int> rowid,
+    });
+typedef $$NotificationReconcileOutboxTableUpdateCompanionBuilder =
+    NotificationReconcileOutboxCompanion Function({
+      Value<String> id,
+      Value<String> reason,
+      Value<int> requestedAtUtcMillis,
+      Value<int> rowid,
+    });
+
+class $$NotificationReconcileOutboxTableFilterComposer
+    extends Composer<_$TCalDatabase, $NotificationReconcileOutboxTable> {
+  $$NotificationReconcileOutboxTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get requestedAtUtcMillis => $composableBuilder(
+    column: $table.requestedAtUtcMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NotificationReconcileOutboxTableOrderingComposer
+    extends Composer<_$TCalDatabase, $NotificationReconcileOutboxTable> {
+  $$NotificationReconcileOutboxTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get requestedAtUtcMillis => $composableBuilder(
+    column: $table.requestedAtUtcMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NotificationReconcileOutboxTableAnnotationComposer
+    extends Composer<_$TCalDatabase, $NotificationReconcileOutboxTable> {
+  $$NotificationReconcileOutboxTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get requestedAtUtcMillis => $composableBuilder(
+    column: $table.requestedAtUtcMillis,
+    builder: (column) => column,
+  );
+}
+
+class $$NotificationReconcileOutboxTableTableManager
+    extends
+        RootTableManager<
+          _$TCalDatabase,
+          $NotificationReconcileOutboxTable,
+          NotificationReconcileOutboxData,
+          $$NotificationReconcileOutboxTableFilterComposer,
+          $$NotificationReconcileOutboxTableOrderingComposer,
+          $$NotificationReconcileOutboxTableAnnotationComposer,
+          $$NotificationReconcileOutboxTableCreateCompanionBuilder,
+          $$NotificationReconcileOutboxTableUpdateCompanionBuilder,
+          (
+            NotificationReconcileOutboxData,
+            BaseReferences<
+              _$TCalDatabase,
+              $NotificationReconcileOutboxTable,
+              NotificationReconcileOutboxData
+            >,
+          ),
+          NotificationReconcileOutboxData,
+          PrefetchHooks Function()
+        > {
+  $$NotificationReconcileOutboxTableTableManager(
+    _$TCalDatabase db,
+    $NotificationReconcileOutboxTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotificationReconcileOutboxTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$NotificationReconcileOutboxTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$NotificationReconcileOutboxTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<int> requestedAtUtcMillis = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NotificationReconcileOutboxCompanion(
+                id: id,
+                reason: reason,
+                requestedAtUtcMillis: requestedAtUtcMillis,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String reason,
+                required int requestedAtUtcMillis,
+                Value<int> rowid = const Value.absent(),
+              }) => NotificationReconcileOutboxCompanion.insert(
+                id: id,
+                reason: reason,
+                requestedAtUtcMillis: requestedAtUtcMillis,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NotificationReconcileOutboxTableProcessedTableManager =
+    ProcessedTableManager<
+      _$TCalDatabase,
+      $NotificationReconcileOutboxTable,
+      NotificationReconcileOutboxData,
+      $$NotificationReconcileOutboxTableFilterComposer,
+      $$NotificationReconcileOutboxTableOrderingComposer,
+      $$NotificationReconcileOutboxTableAnnotationComposer,
+      $$NotificationReconcileOutboxTableCreateCompanionBuilder,
+      $$NotificationReconcileOutboxTableUpdateCompanionBuilder,
+      (
+        NotificationReconcileOutboxData,
+        BaseReferences<
+          _$TCalDatabase,
+          $NotificationReconcileOutboxTable,
+          NotificationReconcileOutboxData
+        >,
+      ),
+      NotificationReconcileOutboxData,
+      PrefetchHooks Function()
+    >;
 
 class $TCalDatabaseManager {
   final _$TCalDatabase _db;
   $TCalDatabaseManager(this._db);
   $$EventsTableTableManager get events =>
       $$EventsTableTableManager(_db, _db.events);
+  $$NotificationReconcileOutboxTableTableManager
+  get notificationReconcileOutbox =>
+      $$NotificationReconcileOutboxTableTableManager(
+        _db,
+        _db.notificationReconcileOutbox,
+      );
 }

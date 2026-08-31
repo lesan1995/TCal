@@ -26,9 +26,17 @@ void main() {
     expect(saved.single.id, event.id);
     expect(saved.single.title, event.title);
     expect(saved.single.solarDate, event.solarDate);
+    final outboxAfterSave = await database
+        .select(database.notificationReconcileOutbox)
+        .getSingle();
+    expect(outboxAfterSave.reason, 'event_saved');
 
     await repository.softDelete(event.id);
     expect(await repository.watchEvents().first, isEmpty);
+    final outboxAfterDelete = await database
+        .select(database.notificationReconcileOutbox)
+        .getSingle();
+    expect(outboxAfterDelete.reason, 'event_deleted');
     await database.close();
   });
 }
