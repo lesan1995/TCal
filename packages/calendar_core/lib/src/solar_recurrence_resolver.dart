@@ -26,7 +26,7 @@ final class SolarRecurrenceResolver {
       if (rule.frequency == RecurrenceFrequency.yearly &&
           start.year + index * rule.interval > CivilDate.maxYear) return;
       if (rule.frequency == RecurrenceFrequency.monthly &&
-          start.year * 12 + start.month - 1 + index * rule.interval >= CivilDate.maxYear * 12) return;
+          start.year * 12 + start.month - 1 + index * rule.interval >= (CivilDate.maxYear + 1) * 12) return;
       final candidate = switch (rule.frequency) {
         RecurrenceFrequency.yearly => _yearly(start, index * rule.interval),
         RecurrenceFrequency.monthly => _monthly(start, index * rule.interval),
