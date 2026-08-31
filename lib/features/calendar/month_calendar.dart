@@ -1,3 +1,4 @@
+import 'package:calendar_core/calendar_core.dart';
 import 'package:flutter/material.dart';
 
 class MonthCalendar extends StatelessWidget {
@@ -19,6 +20,7 @@ class MonthCalendar extends StatelessWidget {
       Duration(days: first.weekday - DateTime.monday),
     );
     final today = DateUtils.dateOnly(DateTime.now());
+    const converter = VietnameseLunarCalendarConverter();
     return GridView.builder(
       padding: const EdgeInsets.all(12),
       itemCount: 42,
@@ -31,6 +33,12 @@ class MonthCalendar extends StatelessWidget {
         final dateKey = date.year * 10000 + date.month * 100 + date.day;
         final isCurrentMonth = date.month == month.month;
         final isToday = DateUtils.isSameDay(date, today);
+        final lunar =
+            date.year >= CivilDate.minYear && date.year <= CivilDate.maxYear
+            ? converter.solarToLunar(
+                CivilDate.checked(date.year, date.month, date.day),
+              )
+            : null;
         return Semantics(
           label: 'Ngày ${date.day}/${date.month}/${date.year}',
           child: InkWell(
@@ -52,6 +60,11 @@ class MonthCalendar extends StatelessWidget {
                             : Theme.of(context).disabledColor,
                       ),
                     ),
+                    if (lunar != null)
+                      Text(
+                        '${lunar.day}/${lunar.month}${lunar.isLeapMonth ? ' nhuận' : ''}',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                     const Spacer(),
                     if (eventDateKeys.contains(dateKey))
                       const Align(

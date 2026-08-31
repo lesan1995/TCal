@@ -76,23 +76,31 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
                 const Spacer(),
                 IconButton(
                   tooltip: 'Tháng trước',
-                  onPressed: () => setState(
-                    () => _visibleMonth = DateTime(
-                      _visibleMonth.year,
-                      _visibleMonth.month - 1,
-                    ),
-                  ),
+                  onPressed:
+                      _visibleMonth.year == CivilDate.minYear &&
+                          _visibleMonth.month == 1
+                      ? null
+                      : () => setState(
+                          () => _visibleMonth = DateTime(
+                            _visibleMonth.year,
+                            _visibleMonth.month - 1,
+                          ),
+                        ),
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Text('${_visibleMonth.month}/${_visibleMonth.year}'),
                 IconButton(
                   tooltip: 'Tháng sau',
-                  onPressed: () => setState(
-                    () => _visibleMonth = DateTime(
-                      _visibleMonth.year,
-                      _visibleMonth.month + 1,
-                    ),
-                  ),
+                  onPressed:
+                      _visibleMonth.year == CivilDate.maxYear &&
+                          _visibleMonth.month == 12
+                      ? null
+                      : () => setState(
+                          () => _visibleMonth = DateTime(
+                            _visibleMonth.year,
+                            _visibleMonth.month + 1,
+                          ),
+                        ),
                   icon: const Icon(Icons.chevron_right),
                 ),
               ],
