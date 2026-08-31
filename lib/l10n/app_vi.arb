@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "appTitle": "TCal",
+  "today": "Hôm nay",
+  "calendar": "Lịch",
+  "agenda": "Lịch biểu",
+  "settings": "Cài đặt",
+  "emptyEvents": "Chưa có sự kiện"
+}
