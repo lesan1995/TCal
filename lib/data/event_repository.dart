@@ -31,8 +31,9 @@ final class InMemoryEventRepository implements EventRepository {
   }
 
   @override
-  Stream<List<CalendarEvent>> watchEvents() async* {
-    yield List.unmodifiable(_events.values);
-    yield* _changes.stream;
-  }
+  Stream<List<CalendarEvent>> watchEvents() => Stream.multi((controller) {
+    controller.add(List.unmodifiable(_events.values));
+    final subscription = _changes.stream.listen(controller.add);
+    controller.onCancel = subscription.cancel;
+  });
 }

@@ -104,8 +104,16 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             ? Center(child: Text(strings.emptyEvents))
             : ListView.builder(
                 itemCount: items.length,
-                itemBuilder: (context, index) =>
-                    ListTile(title: Text(items[index].title)),
+                itemBuilder: (context, index) => ListTile(
+                  title: Text(items[index].title),
+                  trailing: IconButton(
+                    tooltip: 'Xóa sự kiện',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => ref
+                        .read(eventRepositoryProvider)
+                        .softDelete(items[index].id),
+                  ),
+                ),
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(child: Text('Không thể tải sự kiện')),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:calendar_core/calendar_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tcal/data/event_repository.dart';
@@ -20,4 +22,18 @@ void main() {
     await repository.save(event);
     expect(await repository.watchEvents().first, [event]);
   });
+
+  test(
+    'in-memory repository removes soft-deleted events from updates',
+    () async {
+      final repository = InMemoryEventRepository([event]);
+      final updates = StreamIterator(repository.watchEvents());
+      expect(await updates.moveNext(), isTrue);
+      expect(updates.current, [event]);
+      await repository.softDelete(event.id);
+      expect(await updates.moveNext(), isTrue);
+      expect(updates.current, isEmpty);
+      await updates.cancel();
+    },
+  );
 }
