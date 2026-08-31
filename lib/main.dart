@@ -42,6 +42,7 @@ class _HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<_HomeScreen> {
   var _selectedTab = 0;
+  var _agendaQuery = '';
   late DateTime _visibleMonth;
   late DateTime _selectedDate;
 
@@ -117,25 +118,54 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
         ],
       ),
       events.when(
-        data: (items) => items.isEmpty
-            ? Center(child: Text(strings.emptyEvents))
-            : ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (context, index) => ListTile(
-                  title: Text(items[index].title),
-                  subtitle: items[index].note == null
-                      ? null
-                      : Text(items[index].note!),
-                  onTap: () => _createEvent(context, existing: items[index]),
-                  trailing: IconButton(
-                    tooltip: 'Xóa sự kiện',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => ref
-                        .read(eventRepositoryProvider)
-                        .softDelete(items[index].id),
-                  ),
+        data: (items) {
+          final filtered = items
+              .where(
+                (event) =>
+                    event.title.toLowerCase().contains(
+                      _agendaQuery.toLowerCase(),
+                    ) ||
+                    (event.note?.toLowerCase().contains(
+                          _agendaQuery.toLowerCase(),
+                        ) ??
+                        false),
+              )
+              .toList(growable: false);
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SearchBar(
+                  hintText: 'Tìm sự kiện',
+                  leading: const Icon(Icons.search),
+                  onChanged: (value) => setState(() => _agendaQuery = value),
                 ),
               ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(child: Text(strings.emptyEvents))
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) => ListTile(
+                          title: Text(filtered[index].title),
+                          subtitle: filtered[index].note == null
+                              ? null
+                              : Text(filtered[index].note!),
+                          onTap: () =>
+                              _createEvent(context, existing: filtered[index]),
+                          trailing: IconButton(
+                            tooltip: 'Xóa sự kiện',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => ref
+                                .read(eventRepositoryProvider)
+                                .softDelete(filtered[index].id),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(child: Text('Không thể tải sự kiện')),
       ),
