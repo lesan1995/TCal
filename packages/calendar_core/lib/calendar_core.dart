@@ -5,3 +5,4 @@ export 'src/civil_date_key.dart';
 export 'src/lunar_date.dart';
 export 'src/recurrence.dart';
 export 'src/solar_recurrence_resolver.dart';
+export 'src/weekly_recurrence_resolver.dart';
