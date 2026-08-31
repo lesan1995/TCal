@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:calendar_core/calendar_core.dart';
 
 abstract interface class EventRepository {
@@ -13,20 +15,24 @@ final class InMemoryEventRepository implements EventRepository {
     : _events = {for (final event in initialEvents) event.id: event};
 
   final Map<String, CalendarEvent> _events;
+  final _changes = StreamController<List<CalendarEvent>>.broadcast();
 
   @override
   Future<void> save(CalendarEvent event) async {
     event.validate();
     _events[event.id] = event;
+    _changes.add(List.unmodifiable(_events.values));
   }
 
   @override
   Future<void> softDelete(String eventId) async {
     _events.remove(eventId);
+    _changes.add(List.unmodifiable(_events.values));
   }
 
   @override
   Stream<List<CalendarEvent>> watchEvents() async* {
     yield List.unmodifiable(_events.values);
+    yield* _changes.stream;
   }
 }

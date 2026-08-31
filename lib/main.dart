@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/calendar/month_calendar.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/events_provider.dart';
+import 'providers/event_repository_provider.dart';
 
 void main() => runApp(const ProviderScope(child: TCalApp()));
 
@@ -114,6 +115,13 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(strings.appTitle)),
       body: pages[_selectedTab],
+      floatingActionButton: _selectedTab == 1
+          ? FloatingActionButton.extended(
+              onPressed: () => _createEvent(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo sự kiện'),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (value) => setState(() => _selectedTab = value),
@@ -133,5 +141,59 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _createEvent(BuildContext context) async {
+    final controller = TextEditingController();
+    final title = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          24 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Sự kiện dương lịch',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Tiêu đề'),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Lưu'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final value = title?.trim();
+    controller.dispose();
+    if (value == null || value.isEmpty || !context.mounted) return;
+    final now = DateTime.now();
+    await ref
+        .read(eventRepositoryProvider)
+        .save(
+          CalendarEvent(
+            id: now.microsecondsSinceEpoch.toString(),
+            title: value,
+            calendarType: CalendarType.solar,
+            allDay: true,
+            solarDate: CivilDate.checked(now.year, now.month, now.day),
+            recurrence: const RecurrenceRule(
+              calendarType: CalendarType.solar,
+              frequency: RecurrenceFrequency.none,
+            ),
+          ),
+        );
   }
 }

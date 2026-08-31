@@ -15,5 +15,6 @@ void main() {
     await tester.tap(find.text('Lịch biểu'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa có sự kiện'), findsOneWidget);
+    expect(find.text('Tạo sự kiện'), findsOneWidget);
   });
 }
