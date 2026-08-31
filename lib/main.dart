@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/calendar/month_calendar.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/events_provider.dart';
 
 void main() => runApp(const ProviderScope(child: TCalApp()));
 
@@ -31,14 +32,14 @@ class TCalApp extends StatelessWidget {
   );
 }
 
-class _HomeScreen extends StatefulWidget {
+class _HomeScreen extends ConsumerStatefulWidget {
   const _HomeScreen();
 
   @override
-  State<_HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<_HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<_HomeScreen> {
+class _HomeScreenState extends ConsumerState<_HomeScreen> {
   var _selectedTab = 0;
   late DateTime _visibleMonth;
 
@@ -53,6 +54,7 @@ class _HomeScreenState extends State<_HomeScreen> {
     final strings = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = CivilDate.checked(now.year, now.month, now.day);
+    final events = ref.watch(eventsProvider);
     final pages = <Widget>[
       Column(
         children: [
@@ -96,7 +98,17 @@ class _HomeScreenState extends State<_HomeScreen> {
           Expanded(child: MonthCalendar(month: _visibleMonth)),
         ],
       ),
-      Center(child: Text(strings.emptyEvents)),
+      events.when(
+        data: (items) => items.isEmpty
+            ? Center(child: Text(strings.emptyEvents))
+            : ListView.builder(
+                itemCount: items.length,
+                itemBuilder: (context, index) =>
+                    ListTile(title: Text(items[index].title)),
+              ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => const Center(child: Text('Không thể tải sự kiện')),
+      ),
       const Center(child: Text('Tùy chọn lịch và lời nhắc')),
     ];
     return Scaffold(
