@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'l10n/app_localizations.dart';
+import 'features/calendar/month_calendar.dart';
 
 void main() => runApp(const ProviderScope(child: TCalApp()));
 
@@ -40,26 +41,23 @@ class _HomeScreen extends StatelessWidget {
     final today = CivilDate.checked(now.year, now.month, now.day);
     return Scaffold(
       appBar: AppBar(title: Text(localizations.appTitle)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.calendar_month_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.primary,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Row(
+              children: [
+                Text(
+                  localizations.today,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const Spacer(),
+                Text('${today.day}/${today.month}/${today.year}'),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              localizations.today,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text('${today.day}/${today.month}/${today.year}'),
-            const SizedBox(height: 8),
-            Text(localizations.emptyEvents),
-          ],
-        ),
+          ),
+          Expanded(child: MonthCalendar(month: now)),
+        ],
       ),
     );
   }
