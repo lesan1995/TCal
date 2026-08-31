@@ -115,11 +115,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
           Expanded(
             child: MonthCalendar(
               month: _visibleMonth,
-              eventDateKeys: {
-                for (final event in eventItems)
-                  if (event.solarDate != null)
-                    CivilDateKey.encode(event.solarDate!),
-              },
+              eventDateKeys: _markerKeys(eventItems),
               onDateSelected: (date) => setState(() => _selectedDate = date),
             ),
           ),
@@ -222,47 +218,54 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          24,
-          24,
-          24 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              existing == null ? 'Sự kiện dương lịch' : 'Chỉnh sửa sự kiện',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            SegmentedButton<CalendarType>(
-              segments: const [
-                ButtonSegment(value: CalendarType.solar, label: Text('Dương lịch')),
-                ButtonSegment(value: CalendarType.lunar, label: Text('Âm lịch')),
-              ],
-              selected: {calendarType},
-              onSelectionChanged: (value) => setModalState(() => calendarType = value.single),
-            ),
-            TextField(
-              controller: titleController,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Tiêu đề'),
-            ),
-            TextField(
-              controller: noteController,
-              decoration: const InputDecoration(labelText: 'Ghi chú'),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, (
-                titleController.text,
-                noteController.text,
-                calendarType,
-              )),
-              child: const Text('Lưu'),
-            ),
-          ],
-        ),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            24 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                existing == null ? 'Sự kiện dương lịch' : 'Chỉnh sửa sự kiện',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              SegmentedButton<CalendarType>(
+                segments: const [
+                  ButtonSegment(
+                    value: CalendarType.solar,
+                    label: Text('Dương lịch'),
+                  ),
+                  ButtonSegment(
+                    value: CalendarType.lunar,
+                    label: Text('Âm lịch'),
+                  ),
+                ],
+                selected: {calendarType},
+                onSelectionChanged: (value) =>
+                    setModalState(() => calendarType = value.single),
+              ),
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                decoration: const InputDecoration(labelText: 'Tiêu đề'),
+              ),
+              TextField(
+                controller: noteController,
+                decoration: const InputDecoration(labelText: 'Ghi chú'),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, (
+                  titleController.text,
+                  noteController.text,
+                  calendarType,
+                )),
+                child: const Text('Lưu'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -271,7 +274,8 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
     final type = input?.$3;
     titleController.dispose();
     noteController.dispose();
-    if (title == null || title.isEmpty || type == null || !context.mounted) return;
+    if (title == null || title.isEmpty || type == null || !context.mounted)
+      return;
     final now = _selectedDate;
     await ref
         .read(eventRepositoryProvider)
@@ -283,18 +287,53 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
             calendarType: type,
             allDay: true,
             solarDate: type == CalendarType.solar
-                ? (existing?.solarDate ?? CivilDate.checked(now.year, now.month, now.day))
+                ? (existing?.solarDate ??
+                      CivilDate.checked(now.year, now.month, now.day))
                 : null,
             lunarDate: type == CalendarType.lunar
                 ? (existing?.lunarDate ??
-                    const VietnameseLunarCalendarConverter().solarToLunar(
-                      CivilDate.checked(now.year, now.month, now.day),
-                    ))
+                      const VietnameseLunarCalendarConverter().solarToLunar(
+                        CivilDate.checked(now.year, now.month, now.day),
+                      ))
                 : null,
             recurrence: existing?.calendarType == type
                 ? existing!.recurrence
-                : RecurrenceRule(calendarType: type, frequency: RecurrenceFrequency.none),
+                : RecurrenceRule(
+                    calendarType: type,
+                    frequency: RecurrenceFrequency.none,
+                  ),
           ),
         );
+  }
+
+  Set<int> _markerKeys(List<CalendarEvent> events) {
+    final first = CivilDate.checked(_visibleMonth.year, _visibleMonth.month, 1);
+    final lastDate = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0);
+    final last = CivilDate.checked(lastDate.year, lastDate.month, lastDate.day);
+    const converter = VietnameseLunarCalendarConverter();
+    final keys = <int>{};
+    for (final event in events) {
+      if (event.calendarType == CalendarType.solar && event.solarDate != null) {
+        if (event.solarDate!.compareTo(first) >= 0 &&
+            event.solarDate!.compareTo(last) <= 0) {
+          keys.add(CivilDateKey.encode(event.solarDate!));
+        }
+      } else if (event.lunarDate != null) {
+        final dates = event.recurrence.frequency == RecurrenceFrequency.yearly
+            ? LunarRecurrenceResolver.occurrences(
+                start: event.lunarDate!,
+                rule: event.recurrence,
+                from: first,
+                to: last,
+                converter: converter,
+              )
+            : [converter.lunarToSolar(event.lunarDate!)];
+        for (final date in dates) {
+          if (date.compareTo(first) >= 0 && date.compareTo(last) <= 0)
+            keys.add(CivilDateKey.encode(date));
+        }
+      }
+    }
+    return keys;
   }
 }
