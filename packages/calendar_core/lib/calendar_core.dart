@@ -6,5 +6,6 @@ export 'src/calendar_event.dart';
 export 'src/event_override.dart';
 export 'src/lunar_date.dart';
 export 'src/recurrence.dart';
+export 'src/reminder.dart';
 export 'src/solar_recurrence_resolver.dart';
 export 'src/weekly_recurrence_resolver.dart';
