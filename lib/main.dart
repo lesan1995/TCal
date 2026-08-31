@@ -43,18 +43,19 @@ class _HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<_HomeScreen> {
   var _selectedTab = 0;
   late DateTime _visibleMonth;
+  late DateTime _selectedDate;
 
   @override
   void initState() {
     super.initState();
     _visibleMonth = DateUtils.dateOnly(DateTime.now());
+    _selectedDate = _visibleMonth;
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final now = DateTime.now();
-    final today = CivilDate.checked(now.year, now.month, now.day);
     final events = ref.watch(eventsProvider);
     final eventItems = switch (events) {
       AsyncData(:final value) => value,
@@ -98,7 +99,9 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('Hôm nay: ${today.day}/${today.month}/${today.year}'),
+            child: Text(
+              'Đã chọn: ${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+            ),
           ),
           Expanded(
             child: MonthCalendar(
@@ -108,6 +111,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
                   if (event.solarDate != null)
                     CivilDateKey.encode(event.solarDate!),
               },
+              onDateSelected: (date) => setState(() => _selectedDate = date),
             ),
           ),
         ],
@@ -213,7 +217,7 @@ class _HomeScreenState extends ConsumerState<_HomeScreen> {
     titleController.dispose();
     noteController.dispose();
     if (title == null || title.isEmpty || !context.mounted) return;
-    final now = DateTime.now();
+    final now = _selectedDate;
     await ref
         .read(eventRepositoryProvider)
         .save(

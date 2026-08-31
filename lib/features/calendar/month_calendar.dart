@@ -5,10 +5,12 @@ class MonthCalendar extends StatelessWidget {
     super.key,
     required this.month,
     this.eventDateKeys = const {},
+    this.onDateSelected,
   });
 
   final DateTime month;
   final Set<int> eventDateKeys;
+  final ValueChanged<DateTime>? onDateSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -31,30 +33,33 @@ class MonthCalendar extends StatelessWidget {
         final isToday = DateUtils.isSameDay(date, today);
         return Semantics(
           label: 'Ngày ${date.day}/${date.month}/${date.year}',
-          child: Card(
-            color: isToday
-                ? Theme.of(context).colorScheme.primaryContainer
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${date.day}',
-                    style: TextStyle(
-                      color: isCurrentMonth
-                          ? null
-                          : Theme.of(context).disabledColor,
+          child: InkWell(
+            onTap: () => onDateSelected?.call(DateUtils.dateOnly(date)),
+            child: Card(
+              color: isToday
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${date.day}',
+                      style: TextStyle(
+                        color: isCurrentMonth
+                            ? null
+                            : Theme.of(context).disabledColor,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  if (eventDateKeys.contains(dateKey))
-                    const Align(
-                      alignment: Alignment.center,
-                      child: Icon(Icons.circle, size: 7),
-                    ),
-                ],
+                    const Spacer(),
+                    if (eventDateKeys.contains(dateKey))
+                      const Align(
+                        alignment: Alignment.center,
+                        child: Icon(Icons.circle, size: 7),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

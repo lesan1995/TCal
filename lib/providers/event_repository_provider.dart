@@ -16,4 +16,5 @@ TCalDatabase tCalDatabase(Ref ref) {
 }
 
 @riverpod
-EventRepository eventRepository(Ref ref) => DriftEventRepository(ref.watch(tCalDatabaseProvider));
+EventRepository eventRepository(Ref ref) =>
+    DriftEventRepository(ref.watch(tCalDatabaseProvider));
