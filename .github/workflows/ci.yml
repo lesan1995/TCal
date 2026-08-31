@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, feat/init-project]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart format --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - run: dart pub get
+        working-directory: packages/calendar_core
+      - run: dart format --set-exit-if-changed lib test
+        working-directory: packages/calendar_core
+      - run: dart analyze
+        working-directory: packages/calendar_core
+      - run: dart test
+        working-directory: packages/calendar_core
