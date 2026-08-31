@@ -12,3 +12,4 @@ export 'src/reminder.dart';
 export 'src/resolved_occurrence.dart';
 export 'src/solar_recurrence_resolver.dart';
 export 'src/weekly_recurrence_resolver.dart';
+export 'src/vietnamese_lunar_calendar_converter.dart';
