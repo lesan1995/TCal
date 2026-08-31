@@ -11,6 +11,8 @@ void main() {
     const event = CalendarEvent(
       id: 'database-event',
       title: 'Sự kiện đã lưu',
+      note: 'Ghi chú',
+      color: '#006C4F',
       calendarType: CalendarType.solar,
       allDay: true,
       solarDate: CivilDate(2026, 9, 1),
@@ -25,6 +27,8 @@ void main() {
     expect(saved, hasLength(1));
     expect(saved.single.id, event.id);
     expect(saved.single.title, event.title);
+    expect(saved.single.note, event.note);
+    expect(saved.single.color, event.color);
     expect(saved.single.solarDate, event.solarDate);
     final outboxAfterSave = await database
         .select(database.notificationReconcileOutbox)

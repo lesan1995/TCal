@@ -2,6 +2,7 @@
 .tooling/
 .reference/
 .idea/
+**/android/.kotlin/
 *.iml
 *.class
 *.lock

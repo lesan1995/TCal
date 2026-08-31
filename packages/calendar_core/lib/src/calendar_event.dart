@@ -11,6 +11,8 @@ final class CalendarEvent {
     required this.recurrence,
     this.solarDate,
     this.lunarDate,
+    this.note,
+    this.color,
     this.timeZoneId = 'Asia/Ho_Chi_Minh',
   });
 
@@ -20,6 +22,8 @@ final class CalendarEvent {
   final bool allDay;
   final CivilDate? solarDate;
   final LunarDate? lunarDate;
+  final String? note;
+  final String? color;
   final RecurrenceRule recurrence;
   final String timeZoneId;
 

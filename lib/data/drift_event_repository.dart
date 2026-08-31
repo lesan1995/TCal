@@ -29,6 +29,8 @@ final class DriftEventRepository implements EventRepository {
             EventsCompanion.insert(
               id: event.id,
               title: event.title,
+              note: Value(event.note),
+              color: Value(event.color),
               calendarType: event.calendarType.name,
               allDay: event.allDay,
               recurrenceFrequency: event.recurrence.frequency.name,
@@ -76,6 +78,8 @@ final class DriftEventRepository implements EventRepository {
     return CalendarEvent(
       id: row.id,
       title: row.title,
+      note: row.note,
+      color: row.color,
       calendarType: type,
       allDay: row.allDay,
       solarDate: row.solarDateKey == null
