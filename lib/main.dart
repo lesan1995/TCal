@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'l10n/app_localizations.dart';
 import 'features/calendar/month_calendar.dart';
+import 'l10n/app_localizations.dart';
 
 void main() => runApp(const ProviderScope(child: TCalApp()));
 
@@ -31,24 +31,30 @@ class TCalApp extends StatelessWidget {
   );
 }
 
-class _HomeScreen extends StatelessWidget {
+class _HomeScreen extends StatefulWidget {
   const _HomeScreen();
 
   @override
+  State<_HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<_HomeScreen> {
+  var _selectedTab = 0;
+
+  @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = CivilDate.checked(now.year, now.month, now.day);
-    return Scaffold(
-      appBar: AppBar(title: Text(localizations.appTitle)),
-      body: Column(
+    final pages = <Widget>[
+      Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Row(
               children: [
                 Text(
-                  localizations.today,
+                  strings.today,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const Spacer(),
@@ -57,6 +63,30 @@ class _HomeScreen extends StatelessWidget {
             ),
           ),
           Expanded(child: MonthCalendar(month: now)),
+        ],
+      ),
+      Center(child: Text(strings.emptyEvents)),
+      const Center(child: Text('Tùy chọn lịch và lời nhắc')),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.appTitle)),
+      body: pages[_selectedTab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedTab,
+        onDestinationSelected: (value) => setState(() => _selectedTab = value),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: strings.calendar,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.view_agenda_outlined),
+            label: strings.agenda,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            label: strings.settings,
+          ),
         ],
       ),
     );
