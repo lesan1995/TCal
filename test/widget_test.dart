@@ -1,10 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tcal/data/event_repository.dart';
 import 'package:tcal/main.dart';
+import 'package:tcal/providers/event_repository_provider.dart';
 
 void main() {
   testWidgets('renders the Vietnamese TCal shell', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: TCalApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          eventRepositoryProvider.overrideWithValue(InMemoryEventRepository()),
+        ],
+        child: const TCalApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('TCal'), findsOneWidget);

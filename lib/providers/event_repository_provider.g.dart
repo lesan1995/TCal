@@ -9,6 +9,47 @@ part of 'event_repository_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(tCalDatabase)
+final tCalDatabaseProvider = TCalDatabaseProvider._();
+
+final class TCalDatabaseProvider
+    extends $FunctionalProvider<TCalDatabase, TCalDatabase, TCalDatabase>
+    with $Provider<TCalDatabase> {
+  TCalDatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tCalDatabaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tCalDatabaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<TCalDatabase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TCalDatabase create(Ref ref) {
+    return tCalDatabase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TCalDatabase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TCalDatabase>(value),
+    );
+  }
+}
+
+String _$tCalDatabaseHash() => r'841c3fb88b83e72b6fc1ad8ba09c4d552b7f7161';
+
 @ProviderFor(eventRepository)
 final eventRepositoryProvider = EventRepositoryProvider._();
 
@@ -49,4 +90,4 @@ final class EventRepositoryProvider
   }
 }
 
-String _$eventRepositoryHash() => r'8270a89e60ca0b409d1f9e2bff6b17428599e2c5';
+String _$eventRepositoryHash() => r'922ffcb2718db68353d6bd0971a00018ecedce47';
