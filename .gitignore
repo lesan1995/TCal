@@ -1,5 +1,6 @@
 # Miscellaneous
 .tooling/
+.reference/
 .idea/
 *.iml
 *.class
